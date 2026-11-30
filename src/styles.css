@@ -206,6 +206,7 @@ h1 {
   text-underline-offset: 3px;
   white-space: nowrap;
   cursor: pointer;
+  align-self: self-start;
 }
 
 .clear-names-button:hover { color: #dbeafe; }
@@ -635,6 +636,7 @@ h1 {
 @media (max-width: 560px) {
   .page { padding: 18px 14px; }
   .scoreboard { padding: 20px 14px 16px; border-radius: 20px; }
+  .team-form input { font-size: 16px; }
   .score-grid { gap: 10px; }
   .score-card { padding: 20px 8px 16px; border-radius: 15px; }
   .score { margin: 18px 0; font-size: clamp(54px, 17vw, 78px); }

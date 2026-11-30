@@ -207,9 +207,6 @@ function TeamSetup({
       <section className="setup-card">
         <header className="setup-header">
           <div className="setup-heading">
-            <div className="brand-mark">
-              <Trophy size={20} />
-            </div>
             <div>
               <p className="eyebrow">NOVA PARTIDA</p>
               <h1>Configurar duplas</h1>
@@ -663,6 +660,7 @@ export default function App() {
       return;
     }
 
+    event.currentTarget.querySelector(":focus")?.blur();
     setTeams(
       normalizedTeams,
     );
