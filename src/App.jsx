@@ -30,12 +30,15 @@ function isValidSavedMatch(value) {
     value.version !== 1 ||
     !Array.isArray(value.teams) ||
     value.teams.length !== 2 ||
-    !Array.isArray(value.pointHistory)
+    !Array.isArray(value.pointHistory) ||
+    (value.screen !== undefined && value.screen !== "setup" && value.screen !== "match") ||
+    (value.setupTeams !== undefined && !Array.isArray(value.setupTeams))
   ) {
     return false;
   }
 
   const validTeams = value.teams.every((team) =>
+    team &&
     Array.isArray(team.players) &&
     team.players.length === 2 &&
     team.players.every((player) => typeof player === "string") &&
@@ -43,6 +46,7 @@ function isValidSavedMatch(value) {
     team.score >= 0
   );
   const validPoints = value.pointHistory.every((point) =>
+    point &&
     (point.scoringTeamIndex === 0 || point.scoringTeamIndex === 1) &&
     (point.responsibleTeamIndex === 0 || point.responsibleTeamIndex === 1) &&
     typeof point.playerName === "string" &&
@@ -50,8 +54,18 @@ function isValidSavedMatch(value) {
     (point.type === "point" || point.type === "error") &&
     typeof point.createdAt === "string"
   );
+  const validSetupTeams = value.setupTeams === undefined ||
+    (
+      value.setupTeams.length === 2 &&
+      value.setupTeams.every((team) =>
+        team &&
+        Array.isArray(team.players) &&
+        team.players.length === 2 &&
+        team.players.every((player) => typeof player === "string")
+      )
+    );
 
-  return validTeams && validPoints;
+  return validTeams && validPoints && validSetupTeams;
 }
 
 function loadSavedMatch() {
@@ -162,6 +176,7 @@ function ScoreCard({ players, score, onAdd, onRemove, accent }) {
         <button
           className="score-button secondary"
           onClick={onRemove}
+          disabled={score === 0}
           aria-label={`Diminuir ponto de ${teamName || "time"}`}
         >
           <Minus size={22} />
@@ -182,6 +197,7 @@ function TeamSetup({
   setupTeams,
   onSetupChange,
   onConfirm,
+  onClearNames,
   setupError,
   storageError,
 }) {
@@ -190,13 +206,22 @@ function TeamSetup({
       <AppTitle />
       <section className="setup-card">
         <header className="setup-header">
-          <div className="brand-mark">
-            <Trophy size={20} />
+          <div className="setup-heading">
+            <div className="brand-mark">
+              <Trophy size={20} />
+            </div>
+            <div>
+              <p className="eyebrow">NOVA PARTIDA</p>
+              <h1>Configurar duplas</h1>
+            </div>
           </div>
-          <div>
-            <p className="eyebrow">NOVA PARTIDA</p>
-            <h1>Configurar duplas</h1>
-          </div>
+          <button
+            className="clear-names-button"
+            type="button"
+            onClick={onClearNames}
+          >
+            Limpar nomes
+          </button>
         </header>
 
         {storageError && (
@@ -343,9 +368,13 @@ function PointModal({
   );
 }
 
-function ConfirmActionModal({ action, onCancel, onConfirm }) {
+function ConfirmActionModal({ action, teams, onCancel, onConfirm }) {
   const dialogRef = useModalAccessibility(onCancel);
-  const isResetAction = action === "reset";
+  const isResetAction = action.type === "reset";
+  const isEditAction = action.type === "edit";
+  const teamName = action.type === "removePoint"
+    ? teams[action.teamIndex].players.join(" & ")
+    : null;
 
   return (
     <div className="confirm-modal-overlay" onMouseDown={onCancel}>
@@ -362,7 +391,11 @@ function ConfirmActionModal({ action, onCancel, onConfirm }) {
           <div>
             <p className="eyebrow">CONFIRMAR AÇÃO</p>
             <h2 id="confirm-modal-title">
-              {isResetAction ? "Zerar placar?" : "Alterar nomes?"}
+              {isResetAction
+                ? "Zerar placar?"
+                : isEditAction
+                  ? "Alterar nomes?"
+                  : "Remover ponto?"}
             </h2>
           </div>
           <button
@@ -378,7 +411,9 @@ function ConfirmActionModal({ action, onCancel, onConfirm }) {
         <p className="point-modal-description">
           {isResetAction
             ? "O placar e o histórico de pontos serão apagados."
-            : "Você voltará à configuração das duplas. Ao confirmar os novos nomes, o placar e o histórico serão reiniciados."}
+            : isEditAction
+              ? "Você voltará à configuração das duplas. Ao confirmar os novos nomes, o placar e o histórico serão reiniciados."
+              : `Será removido um ponto de ${teamName}. O registro mais recente dessa dupla também será retirado do histórico.`}
         </p>
 
         <div className="confirmation-actions">
@@ -394,7 +429,11 @@ function ConfirmActionModal({ action, onCancel, onConfirm }) {
             type="button"
             onClick={onConfirm}
           >
-            {isResetAction ? "Sim, zerar placar" : "Sim, alterar nomes"}
+            {isResetAction
+              ? "Sim, zerar placar"
+              : isEditAction
+                ? "Sim, alterar nomes"
+                : "Sim, remover ponto"}
           </button>
         </div>
       </section>
@@ -480,10 +519,14 @@ export default function App() {
     { players: ["Jogador 1", "Jogador 2"], score: 0 },
     { players: ["Jogador 3", "Jogador 4"], score: 0 },
   ]);
-  const [setupTeams, setSetupTeams] = useState(() => savedMatch
-    ? savedMatch.teams.map((team) => ({ players: [...team.players] }))
+  const [setupTeams, setSetupTeams] = useState(() => savedMatch?.setupTeams
+    ? savedMatch.setupTeams.map((team) => ({ players: [...team.players] }))
+    : savedMatch
+      ? savedMatch.teams.map((team) => ({ players: [...team.players] }))
     : [{ players: ["", ""] }, { players: ["", ""] }]);
-  const [showSetup, setShowSetup] = useState(() => !savedMatch);
+  const [showSetup, setShowSetup] = useState(() =>
+    savedMatch ? savedMatch.screen === "setup" : true
+  );
   const [activeTab, setActiveTab] = useState("placar");
   const [pointHistory, setPointHistory] = useState(() => savedMatch?.pointHistory ?? []);
   const [scoringTeamIndex, setScoringTeamIndex] = useState(null);
@@ -493,19 +536,23 @@ export default function App() {
   const [storageError, setStorageError] = useState(savedMatchState.error);
 
   useEffect(() => {
-    if (showSetup) return;
-
     try {
       window.localStorage.setItem(
         MATCH_STORAGE_KEY,
-        JSON.stringify({ version: 1, teams, pointHistory }),
+        JSON.stringify({
+          version: 1,
+          screen: showSetup ? "setup" : "match",
+          teams,
+          setupTeams,
+          pointHistory,
+        }),
       );
       setStorageError(null);
     } catch (error) {
       console.error("Não foi possível salvar a partida neste navegador.", error);
       setStorageError("Não foi possível salvar a partida. Ela será perdida ao atualizar a página.");
     }
-  }, [showSetup, teams, pointHistory]);
+  }, [showSetup, teams, setupTeams, pointHistory]);
 
   function updateTeam(index, changes) {
     setTeams((current) =>
@@ -539,10 +586,12 @@ export default function App() {
   }
 
   function confirmPendingAction() {
-    if (confirmationAction === "reset") {
+    if (confirmationAction?.type === "reset") {
       resetMatch();
-    } else if (confirmationAction === "edit") {
+    } else if (confirmationAction?.type === "edit") {
       setShowSetup(true);
+    } else if (confirmationAction?.type === "removePoint") {
+      changeScore(confirmationAction.teamIndex, -1);
     }
     setConfirmationAction(null);
   }
@@ -592,6 +641,16 @@ export default function App() {
     );
   }
 
+  function clearSetupNames() {
+    setSetupTeams((current) =>
+      current.map((team) => ({
+        ...team,
+        players: team.players.map(() => ""),
+      })),
+    );
+    setSetupError(null);
+  }
+
   function confirmTeams(event) {
     event.preventDefault();
     const normalizedTeams = setupTeams.map((team) => ({
@@ -618,6 +677,7 @@ export default function App() {
         setupTeams={setupTeams}
         onSetupChange={changeSetupTeam}
         onConfirm={confirmTeams}
+        onClearNames={clearSetupNames}
         setupError={setupError}
         storageError={storageError}
       />
@@ -656,7 +716,9 @@ export default function App() {
                 score={team.score}
                 accent={index === 0 ? "blue" : "orange"}
                 onAdd={() => openPointModal(index)}
-                onRemove={() => changeScore(index, -1)}
+                onRemove={() =>
+                  setConfirmationAction({ type: "removePoint", teamIndex: index })
+                }
               />
             ))}
           </div>
@@ -671,14 +733,14 @@ export default function App() {
         <footer className="footer">
           <button
             className="footer-edit-teams"
-            onClick={() => setConfirmationAction("edit")}
+            onClick={() => setConfirmationAction({ type: "edit" })}
           >
             <ArrowLeft size={14} />
             Alterar nomes
           </button>
           <button
             className="reset-button"
-            onClick={() => setConfirmationAction("reset")}
+            onClick={() => setConfirmationAction({ type: "reset" })}
           >
             <RotateCcw size={15} />
             Zerar placar
@@ -699,6 +761,7 @@ export default function App() {
       {confirmationAction !== null && (
         <ConfirmActionModal
           action={confirmationAction}
+          teams={teams}
           onCancel={() => setConfirmationAction(null)}
           onConfirm={confirmPendingAction}
         />

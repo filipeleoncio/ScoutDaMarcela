@@ -130,6 +130,11 @@ h1 {
 
 .score-button:active, .reset-button:active { transform: scale(.96); }
 .score-button:hover { filter: brightness(1.12); }
+.score-button:disabled {
+  opacity: .4;
+  cursor: not-allowed;
+  filter: none;
+}
 .score-button.secondary {
   color: #cbd5e1;
   background: #26364e;
@@ -177,9 +182,33 @@ h1 {
 .setup-header {
   display: flex;
   align-items: center;
+  justify-content: space-between;
   gap: 13px;
   margin-bottom: 24px;
 }
+
+.setup-heading {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 13px;
+}
+
+.clear-names-button {
+  flex: 0 0 auto;
+  padding: 6px 0;
+  color: #93c5fd;
+  background: transparent;
+  border: 0;
+  font-size: 12px;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.clear-names-button:hover { color: #dbeafe; }
 
 .setup-grid {
   display: grid;
