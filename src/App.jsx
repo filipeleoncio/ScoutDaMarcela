@@ -15,10 +15,16 @@ const pointReasons = [
   { name: "Ataque", type: "point" },
   { name: "Bloqueio", type: "point" },
   { name: "FDPutagem", type: "point" },
+  { name: "cagada", type: "point" },
+  { name: "rede", type: "error" },
   { name: "Erro saque", type: "error" },
   { name: "Erro passe", type: "error" },
   { name: "Erro levantamento", type: "error" },
   { name: "Erro ataque", type: "error" },
+  { name: "falta de querência", type: "error" },
+  { name: "burrice", type: "error" },
+  { name: "viajeeeeei", type: "error" },
+  { name: "ai meu joelho/ombro/tornozelo", type: "error" },
 ];
 
 const MATCH_STORAGE_KEY = "placar-mvp:match:v1";
