@@ -24,7 +24,7 @@ const pointReasons = [
   { name: "falta de querência", type: "error" },
   { name: "burrice", type: "error" },
   { name: "viajeeeeei", type: "error" },
-  { name: "ai meu joelho/ombro/tornozelo", type: "error" },
+  { name: "ai meu (insira articulação)", type: "error" },
 ];
 
 const MATCH_STORAGE_KEY = "placar-mvp:match:v1";
