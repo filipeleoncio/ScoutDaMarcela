@@ -21,10 +21,10 @@ const pointReasons = [
   { name: "Erro passe", type: "error" },
   { name: "Erro levantamento", type: "error" },
   { name: "Erro ataque", type: "error" },
-  { name: "falta de querência", type: "error" },
-  { name: "burrice", type: "error" },
-  { name: "viajeeeeei", type: "error" },
-  { name: "ai meu (insira articulação)", type: "error" },
+  { name: "Falta de querência", type: "error" },
+  { name: "Burrice", type: "error" },
+  { name: "Viajeeeeei", type: "error" },
+  { name: "Ai meu (insira articulação)", type: "error" },
 ];
 
 const MATCH_STORAGE_KEY = "placar-mvp:match:v1";
